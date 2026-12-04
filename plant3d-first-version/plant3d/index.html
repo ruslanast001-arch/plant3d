@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Plant 3D — кашпо та декоративні опори для кімнатних рослин.">
+  <title>plant 3d. — речі для рослин</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="#"><span>plant</span><b>3d.</b></a>
+  <nav><a href="#catalog">Каталог</a><a href="#about">Про нас</a><a href="#contacts">Контакти</a></nav>
+  <button class="cart-button" id="open-cart" aria-label="Відкрити кошик">Кошик <span id="cart-count">0</span></button>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><span></span> ДЕТАЛІ ДЛЯ ДОМАШНЬОЇ ОРАНЖЕРЕЇ</p>
+      <h1>Трохи більше<br><em>зелені</em> у житті.</h1>
+      <p class="hero-text">Продумані кашпо та декоративні опори, які допомагають рослинам рости, а простору — розквітати.</p>
+      <a class="primary-link" href="#catalog">Обрати щось для рослин <span>↗</span></a>
+    </div>
+    <div class="hero-art" aria-label="Декоративна композиція з рослиною">
+      <div class="sun"></div><div class="leaf leaf-one"></div><div class="leaf leaf-two"></div><div class="leaf leaf-three"></div>
+      <div class="pot"><div class="pot-ribs"></div></div>
+      <div class="art-caption">GROW AT YOUR OWN PACE — 01</div>
+    </div>
+    <div class="hero-index">01 / 03</div>
+  </section>
+
+  <section class="category-strip" aria-label="Категорії">
+    <a href="#catalog" data-filter="Опори"><span>01</span><strong>Опори для рослин</strong><i>↗</i></a>
+    <a href="#catalog" data-filter="Кашпо"><span>02</span><strong>Кашпо</strong><i>↗</i></a>
+    <a href="#catalog" data-filter="all"><span>03</span><strong>Усі товари</strong><i>↗</i></a>
+  </section>
+
+  <section class="catalog section" id="catalog">
+    <div class="section-heading">
+      <div><p class="eyebrow">ЗНАЙДИ СВОЄ</p><h2>Каталог <em>рослинних</em> речей</h2></div>
+      <p>Функціональні дрібниці<br>з характером.</p>
+    </div>
+    <div class="filters" id="filters">
+      <button class="filter active" data-filter="all">Усі товари</button>
+      <button class="filter" data-filter="Опори">Опори</button>
+      <button class="filter" data-filter="Кашпо">Кашпо</button>
+    </div>
+    <div class="product-grid" id="product-grid"><div class="loading">Завантажуємо каталог…</div></div>
+  </section>
+
+  <section class="manifesto" id="about">
+    <div class="manifesto-mark">p.</div>
+    <div><p class="eyebrow">PLANT 3D PHILOSOPHY</p><h2>Місце, де <em>дизайн</em><br>зустрічається з природою.</h2></div>
+    <p class="manifesto-text">Створюємо речі для тих, хто любить рослини й помічає деталі. Невеликі предмети, що роблять щоденний догляд трішки приємнішим.</p>
+  </section>
+</main>
+<footer id="contacts"><a class="logo" href="#"><span>plant</span><b>3d.</b></a><p>Речі для рослин і людей, які їх люблять.</p><a href="https://instagram.com/" target="_blank" rel="noreferrer">Instagram ↗</a><small>© PLANT 3D</small></footer>
+
+<div class="overlay" id="overlay"></div>
+<aside class="cart-drawer" id="cart-drawer" aria-label="Кошик">
+  <div class="drawer-head"><h2>Ваш кошик</h2><button id="close-cart" aria-label="Закрити">×</button></div>
+  <div id="cart-items" class="cart-items"><p class="empty-cart">Поки що тут порожньо 🌱</p></div>
+  <div class="cart-bottom">
+    <div class="total"><span>Разом</span><strong id="cart-total">0 ₴</strong></div>
+    <button class="checkout-button" id="checkout">Оформити замовлення <span>↗</span></button>
+    <small>Надсилання замовлення через Telegram буде активовано після підключення бота.</small>
+  </div>
+</aside>
+
+<div class="modal-backdrop" id="checkout-modal">
+  <form class="checkout-modal" id="checkout-form">
+    <button type="button" class="modal-close" id="close-modal">×</button>
+    <p class="eyebrow">ЩЕ ТРОХИ — І ГОТОВО</p><h2>Оформлення<br><em>замовлення</em></h2>
+    <label>Ваше ім’я<input name="name" required placeholder="Як до вас звертатися?"></label>
+    <label>Номер телефону<input name="phone" required type="tel" placeholder="+380 __ ___ __ __"></label>
+    <label>Місто та відділення Нової пошти<input name="delivery" required placeholder="Місто, № відділення / поштомата"></label>
+    <label>Коментар<textarea name="comment" rows="2" placeholder="За бажанням"></textarea></label>
+    <button class="checkout-button" type="submit">Надіслати замовлення <span>↗</span></button>
+    <p class="form-note" id="form-note">Після підключення Telegram-бота замовлення надходитимуть безпосередньо тобі.</p>
+  </form>
+</div>
+<script src="/assets/store.js"></script>
+</body></html>
