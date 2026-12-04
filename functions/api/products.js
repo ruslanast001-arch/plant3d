@@ -1,0 +1,2 @@
+import {json,items,seed} from "../_catalog.js";
+export async function onRequestGet({env}){try{return json({items:(await items(env.DB)).filter(p=>p.available!==false)});}catch(e){if(String(e).includes("no such table"))return json({items:seed.filter(p=>p.available!==false)});return json({error:"Catalog unavailable"},503);}}

@@ -1,0 +1,1 @@
+export async function onRequestGet({params,env}){if(!/^[a-f0-9-]+\.webp$/.test(params.key))return new Response(null,{status:404});const obj=await env.IMAGES.get(params.key);if(!obj)return new Response(null,{status:404});return new Response(obj.body,{headers:{"Content-Type":"image/webp","Cache-Control":"public, max-age=31536000, immutable","X-Content-Type-Options":"nosniff"}});}

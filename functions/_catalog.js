@@ -1,0 +1,22 @@
+export const json=(v,status=200)=>Response.json(v,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
+export async function authorized(request,env){
+ if(!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length<16)return false;
+ const a=request.headers.get("Authorization")||"";
+ if(!a.startsWith("Bearer "))return false;
+ const enc=new TextEncoder(), hash=async s=>new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(s)));
+ const x=await hash(a.slice(7)),y=await hash(env.ADMIN_PASSWORD);let diff=0;for(let i=0;i<x.length;i++)diff|=x[i]^y[i];return diff===0;
+}
+export const seed=[{"id":"opora-azhurna-gilka","name":"Опора «Ажурна гілка»","category":"Опори","price":290,"description":"Декоративна опора з витонченим рослинним силуетом. Допомагає підтримувати пагони й водночас прикрашає рослину.","colors":[{"name":"Молочний","hex":"#eee9dc"},{"name":"Оливковий","hex":"#73795a"},{"name":"Теракотовий","hex":"#b76f4e"}],"image":"","available":true},{"id":"kashpo-duet","name":"Кашпо «Дует»","category":"Кашпо","price":490,"description":"Лаконічне кашпо з поєднанням двох фактур. Стриманий акцент для домашньої оранжереї.","colors":[{"name":"Пісочний","hex":"#d8c9a9"},{"name":"Шавлієвий","hex":"#89927a"},{"name":"Графітовий","hex":"#55544e"}],"image":"","available":true}];
+export async function init(db){
+ await db.batch([db.prepare("CREATE TABLE IF NOT EXISTS products (id TEXT PRIMARY KEY, data TEXT NOT NULL)"),db.prepare("CREATE TABLE IF NOT EXISTS catalog_meta (id INTEGER PRIMARY KEY)"),...seed.map(p=>db.prepare("INSERT OR IGNORE INTO products (id,data) SELECT ?,? WHERE NOT EXISTS (SELECT 1 FROM catalog_meta WHERE id=1)").bind(p.id,JSON.stringify(p))),db.prepare("INSERT OR IGNORE INTO catalog_meta VALUES (1)")]);
+}
+export async function items(db){const r=await db.prepare("SELECT data FROM products ORDER BY rowid").all();return r.results.map(x=>JSON.parse(x.data));}
+export function clean(p){
+ const str=(x,n)=>typeof x==="string"?x.trim().slice(0,n):"";
+ if(!/^[a-zA-Z0-9_-]{1,80}$/.test(p.id)||!str(p.name,120)||!["Кашпо","Опори"].includes(p.category)||!Number.isFinite(p.price)||p.price<0||p.price>1000000)throw Error("Некоректні дані товару");
+ const images=(Array.isArray(p.images)?p.images:[]).filter(x=>typeof x==="string"&&/^\/api\/images\/[a-f0-9-]+\.webp$/.test(x)).slice(0,8);
+ const colors=(Array.isArray(p.colors)?p.colors:[]).slice(0,16).filter(c=>c&&/^#[0-9a-f]{6}$/i.test(c.hex)&&str(c.name,60)).map(c=>({name:str(c.name,60),hex:c.hex}));
+ const salePrice=p.salePrice==null||p.salePrice===""?null:Number(p.salePrice);
+ if(salePrice!==null&&(!Number.isFinite(salePrice)||salePrice<0||salePrice>=p.price))throw Error("Акційна ціна має бути меншою за звичайну");
+ return {id:p.id,name:str(p.name,120),category:p.category,price:p.price,salePrice,description:str(p.description,2000),colors,images,image:images[0]||"",available:p.available!==false};
+}
