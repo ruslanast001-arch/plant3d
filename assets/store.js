@@ -1,0 +1,116 @@
+let products=[], cart=JSON.parse(localStorage.getItem("plant3d-cart")||"[]"), activeFilter="all", selected={};
+const money=n=>new Intl.NumberFormat("uk-UA").format(n)+" ₴";
+const $=id=>document.getElementById(id);
+async function init(){try{const r=await fetch("/content/products.json");const data=await r.json();products=data.items||data;renderProducts();renderCart()}catch(e){$("product-grid").innerHTML='<p>Не вдалося завантажити каталог.</p>'}}
+function renderProducts(){const list=activeFilter==="all"?products:products.filter(p=>p.category===activeFilter);$("product-grid").innerHTML=list.filter(p=>p.available!==false).map(p=>{const color=(selected[p.id]||0);const c=p.colors?.[color]||{name:"Стандартний",hex:"#b8b9a6"};return `<article class="product-card"><div class="product-image">${p.image?`<img src="${p.image}" alt="${p.name}">`:`<div class="product-placeholder">${p.category==="Кашпо"?"plant pot":"plant support"}</div>`}</div><div class="product-info"><div class="product-top"><h3>${p.name}</h3><span class="price">${money(p.price)}</span></div><p class="product-desc">${p.description||""}</p><div class="swatches">${(p.colors||[]).map((x,i)=>`<button class="swatch ${i===color?"selected":""}" style="background:${x.hex}" title="${x.name}" aria-label="${x.name}" onclick="chooseColor('${p.id}',${i})"></button>`).join("")}</div><div class="product-actions"><span class="selected-color">${c.name}</span><button class="add-button" onclick="addToCart('${p.id}')">Додати +</button></div></div></article>`}).join("")||"<p>У цій категорії поки немає товарів.</p>"}
+function chooseColor(id,i){selected[id]=i;renderProducts()}
+function addToCart(id){const p=products.find(x=>x.id===id);if(!p)return;const ci=selected[id]||0,c=p.colors?.[ci]||{name:"Стандартний"};const key=id+"_"+ci;const old=cart.find(x=>x.key===key);if(old)old.qty++;else cart.push({key,id,color:c.name,qty:1});saveCart();renderCart();openCart()}
+function saveCart(){localStorage.setItem("plant3d-cart",JSON.stringify(cart))}
+function renderCart(){$("checkout").disabled=!cart.length;$("cart-count").textContent=cart.reduce((a,x)=>a+x.qty,0);$("cart-items").innerHTML=cart.length?cart.map(x=>{const p=products.find(y=>y.id===x.id);return `<div class="cart-row"><div><strong>${p?.name||x.id}</strong><small>${x.color} · ${money(p?.price||0)}</small></div><div class="qty"><button type="button" aria-label="Зменшити кількість" onclick="changeQty('${x.key}',-1)">−</button>${x.qty}<button type="button" aria-label="Збільшити кількість" onclick="changeQty('${x.key}',1)">+</button></div></div>`}).join(""):'<p class="empty-cart">Поки що тут порожньо 🌱</p>';$("cart-total").textContent=money(cart.reduce((a,x)=>a+(products.find(p=>p.id===x.id)?.price||0)*x.qty,0))}
+function changeQty(key,d){const x=cart.find(x=>x.key===key);if(!x)return;x.qty+=d;if(x.qty<1)cart=cart.filter(y=>y.key!==key);saveCart();renderCart()}
+function openCart(){$("cart-drawer").classList.add("show");$("overlay").classList.add("show")}
+function closeCart(){$("cart-drawer").classList.remove("show");$("overlay").classList.remove("show")}
+$("open-cart").onclick=openCart;$("close-cart").onclick=closeCart;$("overlay").onclick=closeCart;
+document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{activeFilter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x.dataset.filter===activeFilter));renderProducts()}));
+
+function updateDeliveryFields() {
+  const usesUkrposhta = $("delivery-carrier").value === "ukrposhta";
+  $("delivery-branch-field").hidden = usesUkrposhta;
+  $("delivery-postcode-field").hidden = !usesUkrposhta;
+  $("delivery-branch").disabled = usesUkrposhta;
+  $("delivery-branch").required = !usesUkrposhta;
+  $("delivery-postcode").disabled = !usesUkrposhta;
+  $("delivery-postcode").required = usesUkrposhta;
+}
+
+$("delivery-carrier").onchange = updateDeliveryFields;
+updateDeliveryFields();
+
+function setOrderPending(pending) {
+  $("submit-order").disabled = pending;
+  $("close-modal").disabled = pending;
+}
+
+function showOrderConfirmation(total, phone) {
+  const confirmation = $("order-confirmation");
+  const { recipient, account, accountLabel } = confirmation.dataset;
+  const hasPaymentDetails = Boolean(recipient.trim() && account.trim());
+  $("order-total").textContent = money(total);
+  $("payment-details").hidden = !hasPaymentDetails;
+  if (hasPaymentDetails) {
+    $("payment-recipient").textContent = recipient;
+    $("payment-account-label").textContent = accountLabel;
+    $("payment-account").textContent = account;
+  }
+  $("order-followup").textContent = hasPaymentDetails
+    ? "Також надішлемо реквізити на номер " + phone + "."
+    : "Надішлемо реквізити на номер " + phone + ".";
+  $("checkout-form").hidden = true;
+  confirmation.hidden = false;
+  $("confirmation-title").focus();
+}
+
+$("checkout").onclick = () => {
+  if (!cart.length) return;
+  closeCart();
+  $("form-note").textContent = "";
+  $("order-confirmation").hidden = true;
+  $("checkout-form").hidden = false;
+  $("checkout-modal").classList.add("show");
+  $("checkout-form").elements.name.focus();
+};
+
+$("close-modal").onclick = () => {
+  $("checkout-modal").classList.remove("show");
+  $("open-cart").focus();
+};
+
+$("close-confirmation").onclick = $("close-modal").onclick;
+$("continue-shopping").onclick = () => {
+  $("checkout-modal").classList.remove("show");
+  location.hash = "catalog";
+  $("catalog").scrollIntoView();
+};
+
+async function sendOrder(order) {
+  const response = await fetch("/api/order", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(order)
+  });
+  if (!response.ok || (await response.json()).ok !== true) {
+    throw new Error("Order was not accepted");
+  }
+}
+
+$("checkout-form").onsubmit = async event => {
+  event.preventDefault();
+  if (!cart.length || $("submit-order").disabled) return;
+  const form = event.currentTarget;
+  const { carrier, city, branch, postcode, ...data } = Object.fromEntries(new FormData(form));
+  const delivery = carrier === "ukrposhta"
+    ? `Укрпошта, ${city.trim()}, індекс ${postcode.trim()}`
+    : `Нова пошта, ${city.trim()}, відділення або поштомат № ${branch.trim()}`;
+  const items = cart.map(line => {
+    const product = products.find(product => product.id === line.id);
+    return { name: product?.name || line.id, color: line.color, qty: line.qty, price: product?.price || 0 };
+  });
+  const total = items.reduce((sum, line) => sum + line.price * line.qty, 0);
+  setOrderPending(true);
+  $("form-note").textContent = "Надсилаємо замовлення…";
+  try {
+    await sendOrder({ ...data, delivery, items, total });
+    cart = [];
+    saveCart();
+    renderCart();
+    form.reset();
+    updateDeliveryFields();
+    showOrderConfirmation(total, data.phone);
+  } catch {
+    $("form-note").textContent = "Не вдалося надіслати замовлення. Спробуйте ще раз.";
+  } finally {
+    setOrderPending(false);
+  }
+};
+
+init();
