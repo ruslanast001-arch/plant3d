@@ -18,5 +18,7 @@ export function clean(p){
  const colors=(Array.isArray(p.colors)?p.colors:[]).slice(0,16).filter(c=>c&&/^#[0-9a-f]{6}$/i.test(c.hex)&&str(c.name,60)).map(c=>({name:str(c.name,60),hex:c.hex}));
  const salePrice=p.salePrice==null||p.salePrice===""?null:Number(p.salePrice);
  if(salePrice!==null&&(!Number.isFinite(salePrice)||salePrice<0||salePrice>=p.price))throw Error("Акційна ціна має бути меншою за звичайну");
- return {id:p.id,name:str(p.name,120),category:p.category,price:p.price,salePrice,description:str(p.description,2000),colors,images,image:images[0]||"",available:p.available!==false};
+ const crops={};
+ for(const url of images){const v=p.crops?.[url];if(!v||typeof v!=="object")continue;const bound=(n,min,max,fallback)=>typeof n==="number"&&Number.isFinite(n)?Math.max(min,Math.min(max,n)):fallback;crops[url]={mode:v.mode==="cover"?"cover":"contain",zoom:bound(v.zoom,1,3,1),x:bound(v.x,0,100,50),y:bound(v.y,0,100,50)};}
+ return {crops,id:p.id,name:str(p.name,120),category:p.category,price:p.price,salePrice,description:str(p.description,2000),colors,images,image:images[0]||"",available:p.available!==false};
 }
