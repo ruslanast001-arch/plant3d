@@ -18,5 +18,13 @@ export function clean(p){
  const colors=(Array.isArray(p.colors)?p.colors:[]).slice(0,16).filter(c=>c&&/^#[0-9a-f]{6}$/i.test(c.hex)&&str(c.name,60)).map(c=>({name:str(c.name,60),hex:c.hex}));
  const salePrice=p.salePrice==null||p.salePrice===""?null:Number(p.salePrice);
  if(salePrice!==null&&(!Number.isFinite(salePrice)||salePrice<0||salePrice>=p.price))throw Error("Акційна ціна має бути меншою за звичайну");
- return {id:p.id,name:str(p.name,120),category:p.category,price:p.price,salePrice,description:str(p.description,2000),colors,images,image:images[0]||"",available:p.available!==false};
+ const variants=Array.isArray(p.variants)?p.variants:[];
+ if(variants.length>12)throw Error("Некоректні дані товару");
+ const ids=new Set(),names=new Set();
+ const sizes=variants.map(v=>{
+ const name=str(v.name,80),id=v.id,price=v.price,salePrice=v.salePrice==null?null:v.salePrice;
+ if(!name||!/^[-a-zA-Z0-9_]{1,80}$/.test(id)||ids.has(id)||names.has(name.toLowerCase())||!Number.isFinite(price)||price<0||price>1000000|| (salePrice!==null&&(!Number.isFinite(salePrice)||salePrice<0||salePrice>=price)))throw Error("Некоректні дані товару");
+ ids.add(id);names.add(name.toLowerCase());return {id,name,price,salePrice};
+ });
+ return {variants:sizes,id:p.id,name:str(p.name,120),category:p.category,price:p.price,salePrice,description:str(p.description,2000),colors,images,image:images[0]||"",available:p.available!==false};
 }
