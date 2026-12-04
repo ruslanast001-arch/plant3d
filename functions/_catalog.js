@@ -20,5 +20,13 @@ export function clean(p){
  if(salePrice!==null&&(!Number.isFinite(salePrice)||salePrice<0||salePrice>=p.price))throw Error("Акційна ціна має бути меншою за звичайну");
  const crops={};
  for(const url of images){const v=p.crops?.[url];if(!v||typeof v!=="object")continue;const bound=(n,min,max,fallback)=>typeof n==="number"&&Number.isFinite(n)?Math.max(min,Math.min(max,n)):fallback;crops[url]={mode:v.mode==="cover"?"cover":"contain",zoom:bound(v.zoom,1,3,1),x:bound(v.x,0,100,50),y:bound(v.y,0,100,50)};}
- return {crops,id:p.id,name:str(p.name,120),category:p.category,price:p.price,salePrice,description:str(p.description,2000),colors,images,image:images[0]||"",available:p.available!==false};
+ const variants=Array.isArray(p.variants)?p.variants:[];
+ if(variants.length>12)throw Error("Некоректні дані товару");
+ const ids=new Set(),names=new Set();
+ const sizes=variants.map(v=>{
+ const name=str(v.name,80),id=v.id,price=v.price,salePrice=v.salePrice==null?null:v.salePrice;
+ if(!name||!/^[-a-zA-Z0-9_]{1,80}$/.test(id)||ids.has(id)||names.has(name.toLowerCase())||!Number.isFinite(price)||price<0||price>1000000|| (salePrice!==null&&(!Number.isFinite(salePrice)||salePrice<0||salePrice>=price)))throw Error("Некоректні дані товару");
+ ids.add(id);names.add(name.toLowerCase());return {id,name,price,salePrice};
+ });
+ return {variants:sizes,crops,id:p.id,name:str(p.name,120),category:p.category,price:p.price,salePrice,description:str(p.description,2000),colors,images,image:images[0]||"",available:p.available!==false};
 }
