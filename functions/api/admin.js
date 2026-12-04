@@ -1,6 +1,11 @@
 import {json,authorized,init,items,clean} from "../_catalog.js";
 export async function onRequest({request,env}){
- if(!env.DB||!env.IMAGES||!env.ADMIN_PASSWORD||env.ADMIN_PASSWORD.length<16)return json({error:"Налаштуйте DB, IMAGES і ADMIN_PASSWORD (16+ символів)"},503);
+ const missing=[];
+ if(!env.DB||typeof env.DB.prepare!=="function")missing.push("DB: відсутнє підключення D1");
+ if(!env.IMAGES||typeof env.IMAGES.put!=="function")missing.push("IMAGES: відсутнє підключення R2");
+ if(typeof env.ADMIN_PASSWORD!=="string"||!env.ADMIN_PASSWORD)missing.push("ADMIN_PASSWORD: секрет відсутній");
+ else if(env.ADMIN_PASSWORD.length<16)missing.push("ADMIN_PASSWORD: збережений секрет коротший за 16 символів");
+ if(missing.length)return json({error:missing.join("; ")},503);
  if(!await authorized(request,env))return json({error:"Невірний пароль"},401);
  try{
  if(request.method==="GET"){await init(env.DB);return json({items:await items(env.DB)});}
