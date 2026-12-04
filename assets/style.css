@@ -169,3 +169,5 @@ button,
 @media(max-width:760px){.product-image{height:auto;aspect-ratio:4/5}.gallery-arrow,.gallery-expand{width:30px;height:30px;font-size:18px}.gallery-prev{left:5px}.gallery-next{right:5px}.gallery-expand{right:5px;top:5px}.swatches{gap:7px}}
 
 .photo-dialog [hidden]{display:none!important}
+
+.size-options{margin:4px 0 8px;font-size:12px;color:var(--muted)}.size-options>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.size-option{border:1px solid #cfd4c6;background:transparent;color:var(--ink);padding:7px 10px;font-size:11px;cursor:pointer;border-radius:8px}.size-option.active{background:var(--olive);color:white;border-color:var(--olive)}
