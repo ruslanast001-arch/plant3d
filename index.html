@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/style.css?v=botanical7">
+  <link rel="stylesheet" href="/assets/style.css?v=payment1">
 </head>
 <body>
 <header class="site-header">
@@ -146,11 +146,11 @@
     <p class="form-note" id="form-note" role="status"></p>
   </form>
   <section class="checkout-modal order-confirmation" id="order-confirmation"
-    aria-labelledby="confirmation-title" data-recipient="" data-account="" data-account-label="IBAN" hidden>
+    aria-labelledby="confirmation-title" data-recipient="ФОП Стельмах Руслана Сергіївна" data-account="UA283220010000026003370024901" data-account-label="IBAN" hidden>
     <button type="button" class="modal-close" id="close-confirmation" aria-label="Закрити">×</button>
     <h2 id="confirmation-title" tabindex="-1">Замовлення прийнято</h2>
     <div class="payment-card">
-      <h3>Оплата</h3>
+      <h3>Реквізити для оплати</h3>
       <dl>
         <dt>Сума товарів</dt>
         <dd id="order-total"></dd>
@@ -159,13 +159,16 @@
         <dt>Отримувач</dt>
         <dd id="payment-recipient"></dd>
         <dt id="payment-account-label"></dt>
-        <dd id="payment-account"></dd>
+        <dd class="payment-copy-row"><span id="payment-account"></span><button type="button" class="payment-copy" data-copy="payment-account" aria-label="Копіювати IBAN">Копіювати</button></dd>
+        <dt>ЄДРПОУ</dt>
+        <dd class="payment-copy-row"><span id="payment-tax">3717508040</span><button type="button" class="payment-copy" data-copy="payment-tax" aria-label="Копіювати ЄДРПОУ">Копіювати</button></dd>
+        <dt>Призначення платежу</dt><dd id="payment-purpose">Оплата за товар</dd>
       </dl>
     </div>
-    <p class="order-followup" id="order-followup"></p>
+    <p class="order-followup" id="order-followup"></p><p id="payment-copy-status" class="form-note" role="status"></p>
     <button class="checkout-button" type="button" id="continue-shopping">Повернутися до каталогу <span>↗</span></button>
   </section>
 </div>
 <dialog id="photo-dialog" class="photo-dialog" aria-label="Перегляд фотографій"><div class="lightbox-inner"><img alt=""><button type="button" class="lightbox-close" aria-label="Закрити" onclick="closePhoto()">×</button><button type="button" class="gallery-arrow gallery-prev" aria-label="Попереднє фото" onclick="moveLightbox(-1)">‹</button><button type="button" class="gallery-arrow gallery-next" aria-label="Наступне фото" onclick="moveLightbox(1)">›</button><span class="gallery-count"></span></div></dialog>
-<script src="/assets/store.js?v=botanical4"></script>
+<script src="/assets/store.js?v=payment1"></script>
 </body></html>
