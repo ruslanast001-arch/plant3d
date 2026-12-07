@@ -238,3 +238,5 @@ button,
 .checkout-name-fields label{min-width:0}
 @media(max-width:760px){.info-panel{padding:12px 6% 32px}.info-grid{grid-template-columns:1fr;gap:16px}}
 @media(max-width:420px){.checkout-name-fields{grid-template-columns:1fr;gap:0}.checkout-name-fields label{margin:8px 0}}
+
+.hero-plant{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}.hero-art .pot{z-index:2}.hero-art .art-caption{z-index:3}
