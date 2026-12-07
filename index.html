@@ -7,13 +7,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/style.css?v=botanical1">
+  <link rel="stylesheet" href="/assets/style.css?v=botanical2">
 </head>
 <body>
 <header class="site-header">
   <a class="logo" href="#"><span>plant</span><b>3d.</b></a>
   <nav><a href="#catalog">Каталог</a><a href="#about">Про нас</a><a href="#care">Догляд</a><a href="#contacts">Контакти</a></nav>
-  <button class="cart-button" id="open-cart" aria-label="Відкрити кошик">Кошик <span id="cart-count">0</span></button>
+  <div class="header-actions"><a class="header-favorites" href="#catalog" data-filter="favorites" aria-label="Відкрити обране"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg><span class="favorite-label">Обране</span><span id="header-favorite-count">0</span></a><button class="cart-button" id="open-cart" aria-label="Відкрити кошик">Кошик <span id="cart-count">0</span></button></div>
 </header>
 <main>
   <section class="hero">
@@ -48,24 +48,23 @@
     </div>
     <div class="product-grid" id="product-grid"><div class="loading">Завантажуємо каталог…</div></div>
   </section>
-  <section class="about" id="about" aria-labelledby="about-title">
-    <div class="about-inner">
-      <p class="about-label">Про Plant 3D</p>
-      <h2 id="about-title">Кашпо й опори для кімнатних рослин</h2>
-      <p class="about-text">Друкуємо їх на 3D-принтері. Опори підтримують пагони, а до кашпо можна підібрати колір під свій інтер’єр.</p>
-    </div>
-  </section>
-  <section class="care section" id="care" aria-labelledby="care-title">
-    <div class="care-inner">
-      <div><p class="eyebrow">З ТУРБОТОЮ ПРО ДЕТАЛІ</p><h2 id="care-title">Догляд за <em>виробами</em></h2><p>Щоб вироби Plant3D довго тішили вас своїм виглядом, дотримуйтеся кількох простих рекомендацій.</p></div>
-      <div class="care-details"><ul>
-        <li>За потреби мийте прохолодною або ледь теплою водою з м’яким мийним засобом.</li>
-        <li>Не використовуйте абразивні засоби та жорсткі щітки.</li>
-        <li>Уникайте контакту з гарячою водою та нагрітими поверхнями.</li>
-        <li>Бережіть вироби від надмірного перегрівання та механічних навантажень.</li>
-        <li>Не мийте в посудомийній машині.</li>
-      </ul><p>Вироби чудово підходять для розміщення на підвіконнях та в сонячних куточках вашої оселі. Однак надмірне нагрівання може спричинити деформацію матеріалу.</p>
-      <p class="care-note">Трохи турботи — і краса залишатиметься з вами надовго. 🌿</p></div>
+  <section class="info-panel" aria-label="Про магазин та догляд">
+    <div class="info-grid">
+      <section class="info-about" id="about" aria-labelledby="about-title">
+        <p class="eyebrow">ПРО PLANT 3D</p>
+        <h2 id="about-title">Створено для<br>вашої <em>зелені.</em></h2>
+        <p>Друкуємо кашпо та декоративні опори на 3D-принтері. Опори підтримують пагони, а до кашпо можна підібрати колір під свій інтер’єр.</p>
+        <a href="#catalog" data-filter="all" class="info-link">Переглянути каталог ↗</a>
+      </section>
+      <section class="info-care" id="care" aria-labelledby="care-title">
+        <p class="eyebrow">З ТУРБОТОЮ ПРО ДЕТАЛІ</p>
+        <h2 id="care-title">Догляд за виробами</h2>
+        <p>Кілька простих рекомендацій, щоб вироби довше тішили вас своїм виглядом.</p>
+        <details class="care-item"><summary><span>01</span> Очищення та миття</summary><p>За потреби мийте прохолодною або ледь теплою водою з м’яким мийним засобом. Не використовуйте абразивні засоби та жорсткі щітки. Не мийте в посудомийній машині.</p></details>
+        <details class="care-item"><summary><span>02</span> Сонце та температура</summary><p>Вироби можна розміщувати на підвіконнях і в сонячних куточках оселі. Уникайте контакту з гарячою водою та нагрітими поверхнями, а також надмірного перегрівання, яке може спричинити деформацію матеріалу.</p></details>
+        <details class="care-item"><summary><span>03</span> Дбайливе використання</summary><p>Бережіть вироби від надмірних механічних навантажень.</p></details>
+        <p class="info-note">Трохи турботи — і краса залишатиметься з вами надовго. 🌿</p>
+      </section>
     </div>
   </section>
 </main>
@@ -138,5 +137,5 @@
   </section>
 </div>
 <dialog id="photo-dialog" class="photo-dialog" aria-label="Перегляд фотографій"><div class="lightbox-inner"><img alt=""><button type="button" class="lightbox-close" aria-label="Закрити" onclick="closePhoto()">×</button><button type="button" class="gallery-arrow gallery-prev" aria-label="Попереднє фото" onclick="moveLightbox(-1)">‹</button><button type="button" class="gallery-arrow gallery-next" aria-label="Наступне фото" onclick="moveLightbox(1)">›</button><span class="gallery-count"></span></div></dialog>
-<script src="/assets/store.js?v=botanical1"></script>
+<script src="/assets/store.js?v=botanical2"></script>
 </body></html>
