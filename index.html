@@ -7,12 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/style.css?v=sizes2">
+  <link rel="stylesheet" href="/assets/style.css?v=botanical1">
 </head>
 <body>
 <header class="site-header">
   <a class="logo" href="#"><span>plant</span><b>3d.</b></a>
-  <nav><a href="#catalog">Каталог</a><a href="#about">Про нас</a><a href="#contacts">Контакти</a></nav>
+  <nav><a href="#catalog">Каталог</a><a href="#about">Про нас</a><a href="#care">Догляд</a><a href="#contacts">Контакти</a></nav>
   <button class="cart-button" id="open-cart" aria-label="Відкрити кошик">Кошик <span id="cart-count">0</span></button>
 </header>
 <main>
@@ -44,6 +44,7 @@
       <button class="filter active" data-filter="all">Усі товари</button>
       <button class="filter" data-filter="Опори">Опори</button>
       <button class="filter" data-filter="Кашпо">Кашпо</button>
+      <button class="filter" data-filter="favorites">♡ Обране <span id="favorite-count">0</span></button>
     </div>
     <div class="product-grid" id="product-grid"><div class="loading">Завантажуємо каталог…</div></div>
   </section>
@@ -52,6 +53,19 @@
       <p class="about-label">Про Plant 3D</p>
       <h2 id="about-title">Кашпо й опори для кімнатних рослин</h2>
       <p class="about-text">Друкуємо їх на 3D-принтері. Опори підтримують пагони, а до кашпо можна підібрати колір під свій інтер’єр.</p>
+    </div>
+  </section>
+  <section class="care section" id="care" aria-labelledby="care-title">
+    <div class="care-inner">
+      <div><p class="eyebrow">З ТУРБОТОЮ ПРО ДЕТАЛІ</p><h2 id="care-title">Догляд за <em>виробами</em></h2><p>Щоб вироби Plant3D довго тішили вас своїм виглядом, дотримуйтеся кількох простих рекомендацій.</p></div>
+      <div class="care-details"><ul>
+        <li>За потреби мийте прохолодною або ледь теплою водою з м’яким мийним засобом.</li>
+        <li>Не використовуйте абразивні засоби та жорсткі щітки.</li>
+        <li>Уникайте контакту з гарячою водою та нагрітими поверхнями.</li>
+        <li>Бережіть вироби від надмірного перегрівання та механічних навантажень.</li>
+        <li>Не мийте в посудомийній машині.</li>
+      </ul><p>Вироби чудово підходять для розміщення на підвіконнях та в сонячних куточках вашої оселі. Однак надмірне нагрівання може спричинити деформацію матеріалу.</p>
+      <p class="care-note">Трохи турботи — і краса залишатиметься з вами надовго. 🌿</p></div>
     </div>
   </section>
 </main>
@@ -124,5 +138,5 @@
   </section>
 </div>
 <dialog id="photo-dialog" class="photo-dialog" aria-label="Перегляд фотографій"><div class="lightbox-inner"><img alt=""><button type="button" class="lightbox-close" aria-label="Закрити" onclick="closePhoto()">×</button><button type="button" class="gallery-arrow gallery-prev" aria-label="Попереднє фото" onclick="moveLightbox(-1)">‹</button><button type="button" class="gallery-arrow gallery-next" aria-label="Наступне фото" onclick="moveLightbox(1)">›</button><span class="gallery-count"></span></div></dialog>
-<script src="/assets/store.js?v=sizes2"></script>
+<script src="/assets/store.js?v=botanical1"></script>
 </body></html>
