@@ -50,7 +50,9 @@ function setOrderPending(pending) {
   $("close-modal").disabled = pending;
 }
 
+document.querySelectorAll(".payment-copy").forEach(button=>button.addEventListener("click",async()=>{const value=$(button.dataset.copy).textContent.trim();try{await navigator.clipboard.writeText(value);$("payment-copy-status").textContent="Скопійовано.";}catch{$("payment-copy-status").textContent="Не вдалося скопіювати автоматично. Виділіть і скопіюйте реквізити вручну.";}}));
 function showOrderConfirmation(total, phone) {
+  $("payment-copy-status").textContent="";
   const confirmation = $("order-confirmation");
   const { recipient, account, accountLabel } = confirmation.dataset;
   const hasPaymentDetails = Boolean(recipient.trim() && account.trim());
@@ -62,7 +64,7 @@ function showOrderConfirmation(total, phone) {
     $("payment-account").textContent = account;
   }
   $("order-followup").textContent = hasPaymentDetails
-    ? "Також надішлемо реквізити на номер " + phone + "."
+    ? "Якщо ви ще не оплатили замовлення, додатково зв’яжемося з вами у Viber або Telegram за вказаним номером."
     : "Надішлемо реквізити на номер " + phone + ".";
   $("checkout-form").hidden = true;
   confirmation.hidden = false;
