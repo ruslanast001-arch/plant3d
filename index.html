@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/style.css?v=botanical2">
+  <link rel="stylesheet" href="/assets/style.css?v=botanical3">
 </head>
 <body>
 <header class="site-header">
@@ -93,7 +93,7 @@
     <button type="button" class="modal-close" id="close-modal" aria-label="Закрити">×</button>
     <h2>Оформлення замовлення</h2>
     <p class="delivery-note">Відправляємо Новою поштою та Укрпоштою. Термін очікування — від 2 до 6 днів.</p>
-    <label>Ваше ім’я<input name="name" required placeholder="Як до вас звертатися?"></label>
+    <div class="checkout-name-fields"><label>Ім’я<input name="name" required maxlength="120" autocomplete="given-name" placeholder="Ваше ім’я"></label><label>Прізвище<input name="surname" required maxlength="120" autocomplete="family-name" placeholder="Ваше прізвище"></label></div>
     <label>Номер телефону<input name="phone" required type="tel" placeholder="+380 __ ___ __ __"></label>
     <label>Служба доставки
       <select name="carrier" id="delivery-carrier">
@@ -137,5 +137,5 @@
   </section>
 </div>
 <dialog id="photo-dialog" class="photo-dialog" aria-label="Перегляд фотографій"><div class="lightbox-inner"><img alt=""><button type="button" class="lightbox-close" aria-label="Закрити" onclick="closePhoto()">×</button><button type="button" class="gallery-arrow gallery-prev" aria-label="Попереднє фото" onclick="moveLightbox(-1)">‹</button><button type="button" class="gallery-arrow gallery-next" aria-label="Наступне фото" onclick="moveLightbox(1)">›</button><span class="gallery-count"></span></div></dialog>
-<script src="/assets/store.js?v=botanical2"></script>
+<script src="/assets/store.js?v=botanical3"></script>
 </body></html>
