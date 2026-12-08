@@ -11,7 +11,7 @@ export const seed=[{"id":"opora-azhurna-gilka","name":"Опора «Ажурна
 export async function init(db){
  await db.batch([db.prepare("CREATE TABLE IF NOT EXISTS products (id TEXT PRIMARY KEY, data TEXT NOT NULL)"),db.prepare("CREATE TABLE IF NOT EXISTS catalog_meta (id INTEGER PRIMARY KEY)"),...seed.map(p=>db.prepare("INSERT OR IGNORE INTO products (id,data) SELECT ?,? WHERE NOT EXISTS (SELECT 1 FROM catalog_meta WHERE id=1)").bind(p.id,JSON.stringify(p))),db.prepare("INSERT OR IGNORE INTO catalog_meta VALUES (1)")]);
 }
-export async function items(db){const r=await db.prepare("SELECT data FROM products ORDER BY rowid").all();return r.results.map(x=>{const p=JSON.parse(x.data);return {...p,colors:Array.isArray(p.colors)?p.colors.map(greenColor):[]}});}
+export async function items(db){const r=await db.prepare("SELECT data FROM products ORDER BY CASE WHEN json_type(data,\'$.sortOrder\')=\'integer\' THEN 0 ELSE 1 END, json_extract(data,\'$.sortOrder\'), rowid").all();return r.results.map(x=>{const p=JSON.parse(x.data);return {...p,colors:Array.isArray(p.colors)?p.colors.map(greenColor):[],components:(p.components||[]).map(c=>({...c,colors:c.colors.map(greenColor)}))}});}
 export function clean(p){
  const str=(x,n)=>typeof x==="string"?x.trim().slice(0,n):"";
  if(!/^[a-zA-Z0-9_-]{1,80}$/.test(p.id)||!str(p.name,120)||!["Кашпо","Опори"].includes(p.category)||!Number.isFinite(p.price)||p.price<0||p.price>1000000)throw Error("Некоректні дані товару");
@@ -29,5 +29,8 @@ export function clean(p){
  if(!name||!/^[-a-zA-Z0-9_]{1,80}$/.test(id)||ids.has(id)||names.has(name.toLowerCase())||!Number.isFinite(price)||price<0||price>1000000|| (salePrice!==null&&(!Number.isFinite(salePrice)||salePrice<0||salePrice>=price)))throw Error("Некоректні дані товару");
  ids.add(id);names.add(name.toLowerCase());return {id,name,price,salePrice};
  });
- return {variants:sizes,crops,id:p.id,name:str(p.name,120),category:p.category,price:p.price,salePrice,description:str(p.description,2000),colors,images,image:images[0]||"",available:p.available!==false};
+ const raw=p.components??[];if(!Array.isArray(raw)||raw.length>12)throw Error("Некоректні компоненти");
+ const componentIds=new Set(),componentNames=new Set();
+ const components=raw.map(c=>{const id=c.id,name=str(c.name,80);if(!/^[a-zA-Z0-9_-]{1,80}$/.test(id)||!name||componentIds.has(id)||componentNames.has(name.toLowerCase())||!Array.isArray(c.colors)||!c.colors.length||c.colors.length>32)throw Error("Некоректні компоненти");componentIds.add(id);componentNames.add(name.toLowerCase());const names=new Set();const colors=c.colors.map(x=>{if(!x||!str(x.name,60)||!/^#[0-9a-f]{6}$/i.test(x.hex))throw Error("Некоректні компоненти");const color=greenColor({name:str(x.name,60),hex:x.hex});if(names.has(color.name))throw Error("Некоректні компоненти");names.add(color.name);return color});return {id,name,colors}});
+ return {components,variants:sizes,crops,id:p.id,name:str(p.name,120),category:p.category,price:p.price,salePrice,description:str(p.description,2000),colors,images,image:images[0]||"",available:p.available!==false};
 }

@@ -17,8 +17,9 @@ export async function onRequest({request,env}){
  const key=crypto.randomUUID()+".webp";await env.IMAGES.put(key,b,{httpMetadata:{contentType:"image/webp"}});return json({url:"/api/images/"+key});
  }
  const d=await request.json();await init(env.DB);
- if(d.action==="save"){const p=clean(d.product);await env.DB.prepare("INSERT INTO products(id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data").bind(p.id,JSON.stringify(p)).run();return json({ok:true});}
+ if(d.action==="save"){const p=clean(d.product);await env.DB.prepare("INSERT INTO products(id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=CASE WHEN json_type(products.data,\'$.sortOrder\')=\'integer\' THEN json_set(excluded.data,\'$.sortOrder\',json_extract(products.data,\'$.sortOrder\')) ELSE excluded.data END").bind(p.id,JSON.stringify(p)).run();return json({ok:true});}
+ if(d.action==="reorder"){const existing=await items(env.DB);const ids=d.ids;if(!Array.isArray(ids)||ids.length!==existing.length||new Set(ids).size!==ids.length||!existing.every(p=>ids.includes(p.id)))return json({error:"Список товарів змінився. Онови сторінку."},409);if(ids.length)await env.DB.batch(ids.map((id,i)=>env.DB.prepare("UPDATE products SET data=json_set(data,'$.sortOrder',?) WHERE id=?").bind(i,id)));return json({ok:true});}
  if(d.action==="delete"&&typeof d.id==="string"){await env.DB.prepare("DELETE FROM products WHERE id=?").bind(d.id).run();return json({ok:true});}
  return json({error:"Невідома дія"},400);
- }catch(e){return json({error:"Не вдалося виконати операцію: "+(e.message==="Некоректні дані товару"||e.message==="Акційна ціна має бути меншою за звичайну"?e.message:"перевірте налаштування")},400);}
+ }catch(e){return json({error:"Не вдалося виконати операцію: "+(e.message==="Некоректні компоненти"||e.message==="Некоректні дані товару"||e.message==="Акційна ціна має бути меншою за звичайну"?e.message:"перевірте налаштування")},400);}
 }

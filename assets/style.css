@@ -242,3 +242,5 @@ button,
 .hero-plant{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}.hero-art .pot{z-index:2}.hero-art .art-caption{z-index:3}
 
 .payment-copy-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.payment-copy-row span{min-width:0;overflow-wrap:anywhere;user-select:all}.payment-copy{background:transparent;border:1px solid #a9b69a;border-radius:7px;padding:5px 9px;color:var(--ink);font-size:11px;cursor:pointer;flex-shrink:0}.payment-copy:hover{background:var(--tea)}.payment-card dd{overflow-wrap:anywhere}.order-confirmation .payment-card dl{gap:5px}.order-confirmation #payment-copy-status:empty{display:none}
+
+.part-palette{margin:10px 0}.part-palette>span{display:block;font-size:.85rem;margin-bottom:5px}.part-palette .swatches{flex-wrap:wrap}.cart-row small{overflow-wrap:anywhere}
