@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {clean,seed} from '../functions/_catalog.js';
+import {onRequestPost} from '../functions/api/order.js';
+const old=clean(seed[0]);assert.deepEqual(old.components,[]);
+const p=clean({...seed[1],components:[{id:'pot',name:'Кашпо',colors:[{name:'Білий',hex:'#ffffff'},{name:'Чорний',hex:'#000000'}]},{id:'base',name:'Підставка',colors:[{name:'Зелений',hex:'#008000'}]}]});
+assert.equal(p.components.length,2);assert.throws(()=>clean({...p,components:[p.components[0],p.components[0]]}));
+let message;globalThis.fetch=async (url,opt)=>{message=JSON.parse(opt.body).text;return Response.json({ok:true})};
+const env={TELEGRAM_BOT_TOKEN:'test',TELEGRAM_CHAT_ID:'test',DB:{prepare:()=>({all:async()=>({results:[old,p].map(x=>({data:JSON.stringify(x)}))})})}};
+const submit=async line=>onRequestPost({env,request:new Request('https://example.test/api/order',{method:'POST',body:JSON.stringify({name:'Тест',surname:'Тест',phone:'123',delivery:'Тест',items:[line],total:line.id===p.id?p.price:old.price})})});
+const line={id:p.id,qty:1,componentColors:[{id:'pot',color:'Білий'},{id:'base',color:'Зелений'}]};
+assert.equal((await submit(line)).status,200);assert.match(message,/Кашпо: Білий \/ Підставка: Зелений/);
+assert.equal((await submit({...line,componentColors:[line.componentColors[0]]})).status,400);
+assert.equal((await submit({...line,componentColors:[line.componentColors[0],{id:'base',color:'invalid'}]})).status,400);
+assert.equal((await submit({...line,componentColors:[line.componentColors[0],line.componentColors[0]]})).status,400);
+assert.equal((await submit({id:old.id,qty:1,color:old.colors[0].name})).status,200);
+console.log('OK: catalog, old product, multi-part order, missing/invalid/duplicate selection, Telegram message (mock).');

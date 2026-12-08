@@ -1,0 +1,34 @@
+backend:
+  name: github
+  repo: YOUR_GITHUB_USERNAME/YOUR_REPOSITORY
+  branch: main
+  base_url: https://YOUR-OAUTH-PROXY.example.com
+  auth_endpoint: auth
+media_folder: "assets/uploads"
+public_folder: "/assets/uploads"
+collections:
+  - name: "products"
+    label: "Товари"
+    files:
+      - name: "catalog"
+        label: "Каталог товарів"
+        file: "content/products.json"
+        format: "json"
+        fields:
+          - label: "Товари"
+            name: "items"
+            widget: "list"
+            fields:
+              - {label: "ID (латиницею)", name: "id", widget: "string"}
+              - {label: "Назва", name: "name", widget: "string"}
+              - {label: "Категорія", name: "category", widget: "string"}
+              - {label: "Ціна, грн", name: "price", widget: "number", value_type: "int"}
+              - {label: "Опис", name: "description", widget: "text", required: false}
+              - {label: "Фото", name: "image", widget: "image", required: false}
+              - {label: "В наявності", name: "available", widget: "boolean", default: true}
+              - label: "Кольори"
+                name: "colors"
+                widget: "list"
+                fields:
+                  - {label: "Назва кольору", name: "name", widget: "string"}
+                  - {label: "HEX-код", name: "hex", widget: "string"}
