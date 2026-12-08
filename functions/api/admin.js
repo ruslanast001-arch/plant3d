@@ -17,7 +17,14 @@ export async function onRequest({request,env}){
  const key=crypto.randomUUID()+".webp";await env.IMAGES.put(key,b,{httpMetadata:{contentType:"image/webp"}});return json({url:"/api/images/"+key});
  }
  const d=await request.json();await init(env.DB);
- if(d.action==="save"){const p=clean(d.product);await env.DB.prepare("INSERT INTO products(id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=CASE WHEN json_type(products.data,\'$.sortOrder\')=\'integer\' THEN json_set(excluded.data,\'$.sortOrder\',json_extract(products.data,\'$.sortOrder\')) ELSE excluded.data END").bind(p.id,JSON.stringify(p)).run();return json({ok:true});}
+ if(d.action==="save"){
+ const p=clean(d.product);
+ // Assign an explicit position to legacy rows in their current displayed order.
+ // D1 batch executes these statements atomically; editing never changes an existing position.
+ await env.DB.batch([
+ env.DB.prepare("WITH ranked AS MATERIALIZED (SELECT id, ROW_NUMBER() OVER (ORDER BY CASE WHEN json_type(data,'$.sortOrder')='integer' THEN 0 ELSE 1 END, json_extract(data,'$.sortOrder'), rowid)-1 AS pos FROM products) UPDATE products SET data=json_set(data,'$.sortOrder',(SELECT pos FROM ranked WHERE ranked.id=products.id)) WHERE EXISTS (SELECT 1 FROM products WHERE json_type(data,'$.sortOrder') IS NOT 'integer')"),
+ env.DB.prepare("INSERT INTO products(id,data) VALUES (?,json_set(?,'$.sortOrder',(SELECT COALESCE(MAX(json_extract(data,'$.sortOrder')),-1)+1 FROM products))) ON CONFLICT(id) DO UPDATE SET data=json_set(excluded.data,'$.sortOrder',json_extract(products.data,'$.sortOrder'))").bind(p.id,JSON.stringify(p))
+ ]);return json({ok:true});}
  if(d.action==="reorder"){const existing=await items(env.DB);const ids=d.ids;if(!Array.isArray(ids)||ids.length!==existing.length||new Set(ids).size!==ids.length||!existing.every(p=>ids.includes(p.id)))return json({error:"Список товарів змінився. Онови сторінку."},409);if(ids.length)await env.DB.batch(ids.map((id,i)=>env.DB.prepare("UPDATE products SET data=json_set(data,'$.sortOrder',?) WHERE id=?").bind(i,id)));return json({ok:true});}
  if(d.action==="delete"&&typeof d.id==="string"){await env.DB.prepare("DELETE FROM products WHERE id=?").bind(d.id).run();return json({ok:true});}
  return json({error:"Невідома дія"},400);
